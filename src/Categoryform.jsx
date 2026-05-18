@@ -14,7 +14,7 @@ function Categoryform() {
     }
 
     try {
-      const res = await fetch("http://localhost:5000/api/category", {
+      const res = await fetch("http://54.196.231.231:5000/api/category", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

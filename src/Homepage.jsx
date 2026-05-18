@@ -20,7 +20,7 @@ function Homepage() {
 
   const fetchdata = async () => {
     try {
-      let res = await fetch("http://localhost:5000/api/category");
+      let res = await fetch("http://54.196.231.231:5000/api/category");
       let data = await res.json();
       setCategory(data);
     } catch (err) {
@@ -30,7 +30,7 @@ function Homepage() {
 
   const fetchCart = async () => {
     try {
-      const res = await fetch("http://localhost:5000/api/cart", {
+      const res = await fetch("http://54.196.231.231:5000/api/cart", {
         headers: {
           Authorization: `Bearer ${localStorage.getItem("login")}`,
         },
@@ -58,7 +58,7 @@ function Homepage() {
 
     try {
       const res = await fetch(
-        `http://localhost:5000/api/search/${value}`
+        `http://54.196.231.231:5000/api/search/${value}`
       );
       const data = await res.json();
 

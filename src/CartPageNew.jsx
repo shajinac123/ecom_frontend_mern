@@ -9,7 +9,7 @@ function CartPageNew() {
   useEffect(() => {
     const fetchCart = async () => {
       try {
-        const res = await fetch("http://localhost:5000/api/cart", {
+        const res = await fetch("http://54.196.231.231:5000/api/cart", {
           headers: {
             Authorization: `Bearer ${token}`,
           },
@@ -54,7 +54,7 @@ if (token) fetchCart();
   const remove = async (productId) => {
     try {
       const res = await fetch(
-        `http://localhost:5000/api/cart/${productId}`,
+        `http://54.196.231.231:5000/api/cart/${productId}`,
         {
           method: "DELETE",
           headers: {

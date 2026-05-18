@@ -8,11 +8,11 @@ const [email, setEmail] = useState("");
 const [password, setPassword] = useState("");
 
 const loginuser = async (e) => {
-e.preventDefault(); // ✅ prevent page reload
+e.preventDefault(); // prevent page reload
 
 
 try {
-  const res = await fetch("http://localhost:5000/login", {
+  const res = await fetch("http://54.196.231.231:5000/login", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -29,7 +29,7 @@ try {
 
   // ✅ success only here
 localStorage.setItem("login", data.token);
-localStorage.setItem("userId", data.user._id);
+// localStorage.setItem("userId", data.user._id);
 
 alert("Successfully logged in");
 

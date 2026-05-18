@@ -6,7 +6,7 @@ function UserOrders() {
   const fetchOrders = async () => {
     try {
       const res = await fetch(
-        "http://localhost:5000/api/order",
+        "http://54.196.231.231:5000/api/order",
         {
           headers: {
             Authorization: `Bearer ${localStorage.getItem("login")}`,

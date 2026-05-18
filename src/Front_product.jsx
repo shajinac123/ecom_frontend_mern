@@ -8,7 +8,7 @@ export default function Front_Product() {
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        const res = await fetch("http://localhost:5000/api/products", {
+        const res = await fetch("http://54.196.231.231:5000/api/products", {
           method: "GET",
           headers: {
             "Content-Type": "application/json",
@@ -31,7 +31,7 @@ export default function Front_Product() {
   //  Add to cart 
   const addToCart = async (product) => {
     try {
-      const res = await fetch("http://localhost:5000/api/cart", {
+      const res = await fetch("http://54.196.231.231:5000/api/cart", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

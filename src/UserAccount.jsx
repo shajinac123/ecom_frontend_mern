@@ -11,7 +11,7 @@ function UserAccount() {
       const id = localStorage.getItem("userId");
 
       const res = await fetch(
-        `http://localhost:5000/users/${id}`,
+        `http://54.196.231.231:5000/users/${id}`,
         {
           headers: {
             Authorization: `Bearer ${localStorage.getItem("login")}`,

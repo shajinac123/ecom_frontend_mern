@@ -11,7 +11,7 @@ function ProductPage() {
 
   const fetchdata = async () => {
     try {
-      let res = await fetch(`http://localhost:5000/api/product/${id}`);
+      let res = await fetch(`http://54.196.231.231:5000/api/product/${id}`);
 
       if (!res.ok) {
         throw new Error("Failed to fetch product");
@@ -32,7 +32,7 @@ function ProductPage() {
   // ✅ Add to cart via backend
   const addToCart = async () => {
     try {
-      const res = await fetch("http://localhost:5000/api/cart", {
+      const res = await fetch("http://54.196.231.231:5000/api/cart", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

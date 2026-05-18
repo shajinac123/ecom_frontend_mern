@@ -4,7 +4,7 @@ function CategoryList({ selected, setSelected }) {
   const [Category, SetCategory] = useState([]);
 
   useEffect(() => {
-    fetch("http://localhost:5000/api/category")
+    fetch("http://54.196.231.231:5000/api/category")
       .then((res) => res.json())
       .then((data) => {
         console.log("API DATA:", data); 

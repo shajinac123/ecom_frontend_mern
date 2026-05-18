@@ -10,7 +10,7 @@ function RegisterNew() {
   const registerUser = async () => {
 
 
-    await fetch(`http://localhost:5000/register`, {
+    await fetch(`http://54.196.231.231:5000/register`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json"

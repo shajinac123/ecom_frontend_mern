@@ -1,9 +1,15 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+// import { Cashfree } from "cashfree-dropjs";
+
+import { load } from "@cashfreepayments/cashfree-js";
 
 function PlaceOrder() {
+  const navigate = useNavigate();
+
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [placingOrder, setPlacingOrder] = useState(false);
 
   const [form, setForm] = useState({
     fullName: "",
@@ -12,31 +18,29 @@ function PlaceOrder() {
     city: "",
     state: "",
     pincode: "",
-    paymentMethod: "COD",
+    paymentMethod: "ONLINE",
   });
 
+  // FETCH CART PRODUCTS
   useEffect(() => {
     fetchCartProducts();
   }, []);
 
-
-  const navigate = useNavigate()
-
-  // ✅ FIXED FETCH
   const fetchCartProducts = async () => {
     try {
-      const res = await fetch("http://localhost:5000/api/cart", {
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem("login")}`,
-        },
-      });
+      const res = await fetch(
+        "http://54.196.231.231:5000/api/cart",
+        {
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem("login")}`,
+          },
+        }
+      );
 
       const data = await res.json();
 
-      console.log("----------", data)
-
       if (Array.isArray(data.items)) {
-        const mapped = data.items
+        const mappedProducts = data.items
           .filter((item) => item?.product?._id)
           .map((item) => ({
             productId: item.product._id,
@@ -46,45 +50,57 @@ function PlaceOrder() {
             quantity: item.quantity || 1,
           }));
 
-        setProducts(mapped);
-
-
-        console.log(mapped)
+        setProducts(mappedProducts);
       } else {
         setProducts([]);
       }
-    } catch (err) {
-      console.log("Cart fetch error:", err);
+    } catch (error) {
+      console.log("FETCH CART ERROR:", error);
       setProducts([]);
     } finally {
       setLoading(false);
     }
   };
 
-  // ✅ HANDLE CHANGE
+  // HANDLE INPUT CHANGE
   const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
+    setForm({
+      ...form,
+      [e.target.name]: e.target.value,
+    });
   };
 
-  // ✅ TOTAL
+  // TOTAL
   const total = products.reduce(
     (acc, item) => acc + item.price * item.quantity,
     0
   );
 
-  // ✅ SUBMIT (MATCHES YOUR BACKEND)
+  // PLACE ORDER
   const handleSubmit = async () => {
+    if (placingOrder) return;
+
     if (products.length === 0) {
       alert("Cart is empty");
       return;
     }
 
-    if (!form.fullName || !form.phone || !form.address) {
-      alert("Please fill all required fields");
+    if (
+      !form.fullName ||
+      !form.phone ||
+      !form.address ||
+      !form.city ||
+      !form.state ||
+      !form.pincode
+    ) {
+      alert("Please fill all fields");
       return;
     }
 
     try {
+      setPlacingOrder(true);
+
+      // ORDER ITEMS
       const orderItems = products.map((item) => ({
         product: item.productId,
         name: item.name,
@@ -93,90 +109,172 @@ function PlaceOrder() {
         image: item.image,
       }));
 
-      console.log("Sending items:", orderItems);
-
-      const res = await fetch("http://localhost:5000/api/order", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${localStorage.getItem("login")}`,
-        },
-        body: JSON.stringify({
-          shippingAddress: {
-            fullName: form.fullName,
-            phone: form.phone,
-            address: form.address,
-            city: form.city,
-            state: form.state,
-            pincode: form.pincode,
+      // CREATE ORDER API
+      const res = await fetch(
+        "http://54.196.231.231:5000/api/order",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("login")}`,
           },
-          paymentMethod: form.paymentMethod,
-          items: orderItems,
-        }),
-      });
+          body: JSON.stringify({
+            shippingAddress: {
+              fullName: form.fullName,
+              phone: form.phone,
+              address: form.address,
+              city: form.city,
+              state: form.state,
+              pincode: form.pincode,
+            },
+
+            paymentMethod: "UPI",
+
+            items: orderItems,
+          }),
+        }
+      );
 
       const data = await res.json();
+
+      console.log("ORDER RESPONSE:", data);
 
       if (!res.ok) {
         alert(data.message || "Order failed");
         return;
       }
 
-      alert("Order placed successfully!");
-      navigate("/orderDetails", {
-        state: {
-          order: data.order,
-        },
-      });
+      // IMPORTANT
+      if (!data.payment_session_id) {
+        alert("Payment session id missing");
+        return;
+      }
 
-      console.log(data);
-    } catch (err) {
-      console.log("Order error:", err);
+      // INITIALIZE CASHFREE
+      const cashfree = await load({
+  mode: "sandbox",
+});
+
+      // CHECKOUT OPTIONS
+      const checkoutOptions = {
+        paymentSessionId: data.payment_session_id,
+
+        redirectTarget: "_self",
+      };
+
+      console.log("OPENING CASHFREE CHECKOUT");
+
+      // OPEN HOSTED CHECKOUT
+      await cashfree.checkout(checkoutOptions);
+
+    } catch (error) {
+      console.log("PAYMENT ERROR:", error);
+      alert("Something went wrong");
+    } finally {
+      setPlacingOrder(false);
     }
   };
 
   return (
     <div className="min-h-screen bg-gray-100 p-6">
+
       <div className="max-w-5xl mx-auto grid md:grid-cols-2 gap-6">
 
-        {/* 🧾 Shipping Form */}
+        {/* SHIPPING FORM */}
         <div className="bg-white p-6 rounded-2xl shadow">
-          <h1 className="text-2xl font-bold mb-4">Shipping Details</h1>
+
+          <h1 className="text-2xl font-bold mb-4">
+            Shipping Details
+          </h1>
 
           <div className="space-y-4">
-            <input name="fullName" placeholder="Full Name" onChange={handleChange} className="w-full border p-2 rounded" />
-            <input name="phone" placeholder="Phone" onChange={handleChange} className="w-full border p-2 rounded" />
-            <input name="address" placeholder="Address" onChange={handleChange} className="w-full border p-2 rounded" />
-            <input name="city" placeholder="City" onChange={handleChange} className="w-full border p-2 rounded" />
-            <input name="state" placeholder="State" onChange={handleChange} className="w-full border p-2 rounded" />
-            <input name="pincode" placeholder="Pincode" onChange={handleChange} className="w-full border p-2 rounded" />
 
-            <select name="paymentMethod" onChange={handleChange} className="w-full border p-2 rounded">
-              <option value="COD">Cash on Delivery</option>
-              <option value="UPI">UPI</option>
-              <option value="CARD">Card</option>
-            </select>
+            <input
+              type="text"
+              name="fullName"
+              placeholder="Full Name"
+              value={form.fullName}
+              onChange={handleChange}
+              className="w-full border p-3 rounded"
+            />
+
+            <input
+              type="text"
+              name="phone"
+              placeholder="Phone"
+              value={form.phone}
+              onChange={handleChange}
+              className="w-full border p-3 rounded"
+            />
+
+            <input
+              type="text"
+              name="address"
+              placeholder="Address"
+              value={form.address}
+              onChange={handleChange}
+              className="w-full border p-3 rounded"
+            />
+
+            <input
+              type="text"
+              name="city"
+              placeholder="City"
+              value={form.city}
+              onChange={handleChange}
+              className="w-full border p-3 rounded"
+            />
+
+            <input
+              type="text"
+              name="state"
+              placeholder="State"
+              value={form.state}
+              onChange={handleChange}
+              className="w-full border p-3 rounded"
+            />
+
+            <input
+              type="text"
+              name="pincode"
+              placeholder="Pincode"
+              value={form.pincode}
+              onChange={handleChange}
+              className="w-full border p-3 rounded"
+            />
+
           </div>
         </div>
 
-        {/* 🛒 Order Summary */}
+        {/* ORDER SUMMARY */}
         <div className="bg-white p-6 rounded-2xl shadow">
-          <h2 className="text-xl font-semibold mb-4">Order Summary</h2>
+
+          <h2 className="text-xl font-semibold mb-4">
+            Order Summary
+          </h2>
 
           {loading ? (
             <p>Loading...</p>
           ) : products.length === 0 ? (
-            <p className="text-gray-500">No items in cart</p>
+            <p>No items in cart</p>
           ) : (
-            <div className="space-y-3 max-h-64 overflow-y-auto">
+            <div className="space-y-3">
+
               {products.map((item, index) => (
-                <div key={index} className="flex justify-between border-b pb-2">
+                <div
+                  key={index}
+                  className="flex justify-between border-b pb-2"
+                >
                   <span>
                     {item.name} × {item.quantity}
                   </span>
-                  <span>₹{item.price * item.quantity}</span>
+
+                  <span>
+                    ₹{item.price * item.quantity}
+                  </span>
                 </div>
               ))}
+
             </div>
           )}
 
@@ -187,12 +285,15 @@ function PlaceOrder() {
 
           <button
             onClick={handleSubmit}
-            className="w-full mt-6 bg-green-600 text-white py-3 rounded-xl hover:bg-green-700 transition"
+            disabled={placingOrder}
+            className="w-full mt-6 bg-green-600 text-white py-3 rounded-xl"
           >
-            Place Order
+            {placingOrder
+              ? "Processing..."
+              : "Pay Now"}
           </button>
-        </div>
 
+        </div>
       </div>
     </div>
   );

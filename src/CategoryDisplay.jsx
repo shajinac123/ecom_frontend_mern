@@ -9,7 +9,7 @@ function CategoryDisplay() {
   // 📥 Fetch categories
   const fetchdata = async () => {
     try {
-      const res = await fetch("http://localhost:5000/api/category", {
+      const res = await fetch("http://54.196.231.231:5000/api/category", {
         headers: {
           Authorization: `Bearer ${localStorage.getItem("login")}`,
         },
@@ -34,7 +34,7 @@ function CategoryDisplay() {
 
     try {
       const res = await fetch(
-        `http://localhost:5000/api/category/${id}`,
+        `http://54.196.231.231:5000/api/category/${id}`,
         {
           method: "DELETE",
           headers: {

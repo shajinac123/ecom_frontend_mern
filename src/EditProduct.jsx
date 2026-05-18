@@ -53,7 +53,7 @@ function EditProduct() {
   const handleUpdate = async (e) => {
     e.preventDefault();
 
-    let res = await fetch(`http://localhost:5000/api/product/${id}`, {
+    let res = await fetch(`http://54.196.231.231:5000/api/product/${id}`, {
       method: "PUT",
       headers: {
         "Content-Type": "application/json",

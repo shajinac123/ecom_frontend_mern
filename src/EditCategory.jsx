@@ -12,7 +12,7 @@ function EditCategory() {
 
     const fetchCategory = async () => {
         try {
-            let res = await fetch(`http://localhost:5000/api/categoryid/${id}`);
+            let res = await fetch(`http://54.196.231.231:5000/api/categoryid/${id}`);
             let data = await res.json();
 
             console.log("DATA:", data);
@@ -43,7 +43,7 @@ function EditCategory() {
     const handleUpdate = async (e) => {
         e.preventDefault();
 
-        let res = await fetch(`http://localhost:5000/api/category/${id}`, {
+        let res = await fetch(`http://54.196.231.231:5000/api/category/${id}`, {
             method: "PUT",
             headers: {
                 "Content-Type": "application/json",

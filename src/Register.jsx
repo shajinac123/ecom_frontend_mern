@@ -18,7 +18,7 @@ export default function Register() {
 
     const fetchdata = async () => {
         try {
-            const res = await fetch("http://localhost:5000/test");
+            const res = await fetch("http://54.196.231.231:5000/test");
             const data = await res.json();
             Setitems(data.data);
         } catch (error) {
@@ -70,7 +70,7 @@ export default function Register() {
 
         try {
             if (editid) {
-                await fetch(`http://localhost:5000/update/${editid}`, {
+                await fetch(`http://54.196.231.231:5000/update/${editid}`, {
                     method: "PUT",
                     headers: {
                         "Content-Type": "application/json"
@@ -80,7 +80,7 @@ export default function Register() {
                 Seteditid("")
             }
             else {
-                await fetch("http://localhost:5000/homepage", {
+                await fetch("http://54.196.231.231:5000/homepage", {
                     method: "POST",
                     headers: {
                         "Content-Type": "application/json"
