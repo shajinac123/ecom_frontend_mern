@@ -12,7 +12,7 @@ e.preventDefault(); // prevent page reload
 
 
 try {
-  const res = await fetch("http://54.196.231.231:5000/login", {
+  const res = await fetch("https://ecom-api.shajinac.online/login", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",

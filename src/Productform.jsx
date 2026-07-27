@@ -21,7 +21,7 @@ export default function AddProduct() {
       return;
     }
 
-    await fetch("http://54.196.231.231:5000/api/products", {
+    await fetch("https://ecom-api.shajinac.online/api/products", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

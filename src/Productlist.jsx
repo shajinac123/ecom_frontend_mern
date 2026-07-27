@@ -8,7 +8,7 @@ function ProductList() {
   // 🔄 Fetch products
   const fetchProducts = async () => {
     try {
-      const res = await fetch("http://54.196.231.231:5000/api/products", {
+      const res = await fetch("https://ecom-api.shajinac.online/api/products", {
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${localStorage.getItem("login")}`,
@@ -31,7 +31,7 @@ function ProductList() {
   // ❌ Delete product
   const deleteProduct = async (id) => {
     try {
-      await fetch(`http://54.196.231.231:5000/api/product/${id}`, {
+      await fetch(`https://ecom-api.shajinac.online/api/product/${id}`, {
         method: "DELETE",
         headers: {
           Authorization: `Bearer ${localStorage.getItem("login")}`,

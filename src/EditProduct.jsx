@@ -16,14 +16,14 @@ function EditProduct() {
 
   // Fetch categories
   const fetchCategories = async () => {
-    let res = await fetch("http://localhost:5000/api/category");
+    let res = await fetch("https://ecom-api.shajinac.online/api/category");
     let data = await res.json();
     setCategories(data);
   };
 
   //  Fetch product
   const fetchProduct = async () => {
-    let res = await fetch(`http://localhost:5000/api/product/${id}`);
+    let res = await fetch(`https://ecom-api.shajinac.online/api/product/${id}`);
     let data = await res.json();
 
     setProduct({
@@ -53,7 +53,7 @@ function EditProduct() {
   const handleUpdate = async (e) => {
     e.preventDefault();
 
-    let res = await fetch(`http://54.196.231.231:5000/api/product/${id}`, {
+    let res = await fetch(`https://ecom-api.shajinac.online/api/product/${id}`, {
       method: "PUT",
       headers: {
         "Content-Type": "application/json",

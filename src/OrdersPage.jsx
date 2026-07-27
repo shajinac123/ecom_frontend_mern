@@ -8,7 +8,7 @@ function OrdersPage() {
 
   const fetchOrders = async () => {
     try {
-      const res = await fetch("http://54.196.231.231:5000/api/order", {
+      const res = await fetch("https://ecom-api.shajinac.online/api/order", {
         headers: {
           Authorization: `Bearer ${localStorage.getItem("login")}`,
         },
@@ -44,7 +44,7 @@ function OrdersPage() {
   try {
 
     const res = await fetch(
-      `http://54.196.231.231:5000/api/order/${id}`,
+      `https://ecom-api.shajinac.online/api/order/${id}`,
       {
         method: "PUT",
 

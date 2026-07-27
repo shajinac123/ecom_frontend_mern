@@ -29,7 +29,7 @@ function PlaceOrder() {
   const fetchCartProducts = async () => {
     try {
       const res = await fetch(
-        "http://54.196.231.231:5000/api/cart",
+        "https://ecom-api.shajinac.online/api/cart",
         {
           headers: {
             Authorization: `Bearer ${localStorage.getItem("login")}`,
@@ -111,7 +111,7 @@ function PlaceOrder() {
 
       // CREATE ORDER API
       const res = await fetch(
-        "http://54.196.231.231:5000/api/order",
+        "https://ecom-api.shajinac.online/api/order",
         {
           method: "POST",
           headers: {
