@@ -1,4 +1,5 @@
 import { useState } from "react";
+import {BASE_URL} from "./api.js"
 
 
 function Categoryform() {
@@ -14,7 +15,7 @@ function Categoryform() {
     }
 
     try {
-      const res = await fetch("https://ecom-api.shajinac.online/api/category", {
+      const res = await fetch(`${BASE_URL}/api/category`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

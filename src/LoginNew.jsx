@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import {BASE_URL} from "./api.js"
 
 function LoginNew() {
 const navigate = useNavigate();
@@ -12,7 +13,7 @@ e.preventDefault(); // prevent page reload
 
 
 try {
-  const res = await fetch("https://ecom-api.shajinac.online/login", {
+  const res = await fetch(`${BASE_URL}/login`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",

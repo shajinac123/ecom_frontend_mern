@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import CategoryList from "./CategoryList";
+import {BASE_URL} from "./api.js"
 
 
 export default function AddProduct() {
@@ -21,7 +22,7 @@ export default function AddProduct() {
       return;
     }
 
-    await fetch("https://ecom-api.shajinac.online/api/products", {
+    await fetch(`${BASE_URL}/api/products`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

@@ -1,10 +1,11 @@
 import { useState, useEffect } from "react";
+import {BASE_URL} from "./api.js"
 
 function CategoryList({ selected, setSelected }) {
   const [Category, SetCategory] = useState([]);
 
   useEffect(() => {
-    fetch("https://ecom-api.shajinac.online/api/category")
+    fetch(`${BASE_URL}/api/category`)
       .then((res) => res.json())
       .then((data) => {
         console.log("API DATA:", data); 

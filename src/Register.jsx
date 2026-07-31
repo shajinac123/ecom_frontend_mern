@@ -1,5 +1,6 @@
 import { Divide } from "lucide-react";
 import { useState, useEffect } from "react";
+import {BASE_URL} from "./api.js"
 
 
 export default function Register() {
@@ -18,7 +19,7 @@ export default function Register() {
 
     const fetchdata = async () => {
         try {
-            const res = await fetch("https://ecom-api.shajinac.online/test");
+            const res = await fetch(`${BASE_URL}/api/test`);
             const data = await res.json();
             Setitems(data.data);
         } catch (error) {
@@ -70,7 +71,7 @@ export default function Register() {
 
         try {
             if (editid) {
-                await fetch(`https://ecom-api.shajinac.online/update/${editid}`, {
+                await fetch(`${BASE_URL}/api/update/${editid}`, {
                     method: "PUT",
                     headers: {
                         "Content-Type": "application/json"
@@ -80,7 +81,7 @@ export default function Register() {
                 Seteditid("")
             }
             else {
-                await fetch("https://ecom-api.shajinac.online/homepage", {
+                await fetch(`${BASE_URL}/homepage`, {
                     method: "POST",
                     headers: {
                         "Content-Type": "application/json"

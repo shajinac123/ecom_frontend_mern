@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import {BASE_URL} from "./api.js"
 
 function ProductList() {
   const [products, setProducts] = useState([]);
@@ -8,7 +9,7 @@ function ProductList() {
   // 🔄 Fetch products
   const fetchProducts = async () => {
     try {
-      const res = await fetch("https://ecom-api.shajinac.online/api/products", {
+      const res = await fetch(`${BASE_URL}/api/products`, {
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${localStorage.getItem("login")}`,
@@ -31,7 +32,7 @@ function ProductList() {
   // ❌ Delete product
   const deleteProduct = async (id) => {
     try {
-      await fetch(`https://ecom-api.shajinac.online/api/product/${id}`, {
+      await fetch(`${BASE_URL}/api/product/${id}`, {
         method: "DELETE",
         headers: {
           Authorization: `Bearer ${localStorage.getItem("login")}`,

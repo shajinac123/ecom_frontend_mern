@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import {BASE_URL} from "./api.js"
 
 function CategoryDisplay() {
   const [categories, setCategories] = useState([]);
@@ -9,7 +10,7 @@ function CategoryDisplay() {
   // 📥 Fetch categories
   const fetchdata = async () => {
     try {
-      const res = await fetch("https://ecom-api.shajinac.online/api/category", {
+      const res = await fetch(`${BASE_URL}/api/category`, {
         headers: {
           Authorization: `Bearer ${localStorage.getItem("login")}`,
         },
@@ -34,7 +35,7 @@ function CategoryDisplay() {
 
     try {
       const res = await fetch(
-        `https://ecom-api.shajinac.online/api/category/${id}`,
+        `${BASE_URL}/api/category/${id}`,
         {
           method: "DELETE",
           headers: {

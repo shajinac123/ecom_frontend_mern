@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import {BASE_URL} from "./api.js"
 
 function OrdersPage() {
   const [orders, setOrders] = useState([]);
@@ -8,7 +9,7 @@ function OrdersPage() {
 
   const fetchOrders = async () => {
     try {
-      const res = await fetch("https://ecom-api.shajinac.online/api/order", {
+      const res = await fetch(`${BASE_URL}/api/order`, {
         headers: {
           Authorization: `Bearer ${localStorage.getItem("login")}`,
         },
@@ -44,7 +45,7 @@ function OrdersPage() {
   try {
 
     const res = await fetch(
-      `https://ecom-api.shajinac.online/api/order/${id}`,
+      `${BASE_URL}/api/order/${id}`,
       {
         method: "PUT",
 

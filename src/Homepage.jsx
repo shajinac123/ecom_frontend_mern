@@ -1,8 +1,10 @@
+
 import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
 import Front_Product from "./Front_product";
 import CarouselPage from "./CarouselPage";
 import LoginDropdown from "./LoginDropDown";
+
 import {
   Truck,
   ShieldCheck,
@@ -11,7 +13,13 @@ import {
   Store,
   Search,
   ShoppingCart,
+  Sparkles,
+  ChevronRight,
+  Heart,
+  RotateCcw,
 } from "lucide-react";
+
+import { BASE_URL } from "./api.js";
 
 function Homepage() {
   const [category, setCategory] = useState([]);
@@ -20,35 +28,69 @@ function Homepage() {
   const [showDropDown, setShowDropDown] = useState(false);
   const [cartCount, setCartCount] = useState(0);
 
+  const API_URL = BASE_URL.replace(/\/$/, "");
+
+  // ==========================================
+  // FETCH CATEGORIES
+  // ==========================================
   const fetchdata = async () => {
     try {
-      let res = await fetch("https://ecom-api.shajinac.online/api/category");
-      let data = await res.json();
-      setCategory(data);
+      const res = await fetch(`${API_URL}/api/category`);
+
+      if (!res.ok) {
+        throw new Error("Failed to fetch categories");
+      }
+
+      const data = await res.json();
+      setCategory(Array.isArray(data) ? data : []);
     } catch (err) {
-      console.log(err);
+      console.error("Category fetch error:", err);
+      setCategory([]);
     }
   };
 
+  // ==========================================
+  // FETCH CART
+  // ==========================================
   const fetchCart = async () => {
+    const token = localStorage.getItem("login");
+
+    // Don't call protected cart API if user isn't logged in
+    if (!token) {
+      setCartCount(0);
+      return;
+    }
+
     try {
-      const res = await fetch("https://ecom-api.shajinac.online/api/cart", {
+      const res = await fetch(`${API_URL}/api/cart`, {
         headers: {
-          Authorization: `Bearer ${localStorage.getItem("login")}`,
+          Authorization: `Bearer ${token}`,
         },
       });
+
+      if (!res.ok) {
+        setCartCount(0);
+        return;
+      }
 
       const data = await res.json();
 
       const count =
-        data.items?.reduce((acc, item) => acc + item.quantity, 0) || 0;
+        data.items?.reduce(
+          (acc, item) => acc + Number(item.quantity || 0),
+          0
+        ) || 0;
 
       setCartCount(count);
     } catch (err) {
-      console.log("Cart fetch error:", err);
+      console.error("Cart fetch error:", err);
+      setCartCount(0);
     }
   };
 
+  // ==========================================
+  // SEARCH
+  // ==========================================
   const handleSearch = async (value) => {
     setSearch(value);
 
@@ -60,14 +102,20 @@ function Homepage() {
 
     try {
       const res = await fetch(
-        `https://ecom-api.shajinac.online/api/search/${value}`
+        `${API_URL}/api/search/${encodeURIComponent(value)}`
       );
+
+      if (!res.ok) {
+        throw new Error("Search failed");
+      }
+
       const data = await res.json();
 
-      setResult(data);
+      setResult(Array.isArray(data) ? data : []);
       setShowDropDown(true);
     } catch (err) {
-      console.error("Error:", err);
+      console.error("Search error:", err);
+      setResult([]);
     }
   };
 
@@ -77,656 +125,872 @@ function Homepage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#f1f3f6]">
+    <div className="min-h-screen bg-[#f7f9fc] text-slate-800">
 
-      {/* ================= HEADER ================= */}
-      <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-xl border-b border-slate-200 shadow-sm">
+      {/* =====================================================
+          HEADER
+      ===================================================== */}
+      <header className="sticky top-0 z-50 bg-white/90 backdrop-blur-xl border-b border-slate-200">
 
-        <div className="max-w-7xl mx-auto flex items-center justify-between px-5 lg:px-10 py-4">
+        <div className="max-w-[1500px] mx-auto px-4 sm:px-6 lg:px-10">
 
-          {/* LOGO */}
-          <Link
-            to="/"
-            className="flex items-center gap-3 group"
-          >
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-cyan-500 via-blue-600 to-indigo-600 flex items-center justify-center shadow-lg group-hover:scale-105 transition duration-300">
+          <div className="h-[78px] flex items-center gap-4 lg:gap-8">
 
-              <Store
-                size={26}
-                className="text-white"
-              />
-
-            </div>
-
-            <div className="leading-tight">
-
-              <h1 className="text-3xl font-black tracking-tight bg-gradient-to-r from-cyan-600 via-blue-600 to-indigo-600 bg-clip-text text-transparent">
-
-                SHAAZ
-
-              </h1>
-
-              <p className="text-xs text-slate-500 font-medium tracking-wide">
-
-                Modern Shopping Experience
-
-              </p>
-
-            </div>
-
-          </Link>
-
-
-
-
-
-          {/* ================= SEARCH ================= */}
-          <div className="relative flex-1 max-w-4xl mx-8">
-
-            <div
-              className="
-      flex
-      items-center
-      bg-white
-      rounded-full
-      border
-      border-slate-200
-      shadow-lg
-      hover:shadow-xl
-      focus-within:ring-4
-      focus-within:ring-cyan-100
-      focus-within:border-cyan-500
-      transition-all
-      duration-300
-      overflow-hidden
-    "
+            {/* LOGO */}
+            <Link
+              to="/"
+              className="flex items-center gap-3 shrink-0 group"
             >
-              <div className="pl-5">
-                <Search
-                  size={22}
-                  className="text-slate-400"
+              <div
+                className="
+                  w-11
+                  h-11
+                  rounded-2xl
+                  bg-gradient-to-br
+                  from-cyan-500
+                  via-blue-600
+                  to-indigo-600
+                  flex
+                  items-center
+                  justify-center
+                  shadow-lg
+                  shadow-blue-200
+                  group-hover:scale-105
+                  transition
+                "
+              >
+                <Store
+                  size={23}
+                  className="text-white"
                 />
               </div>
 
-              <input
-                type="text"
-                placeholder="Search for products, brands & categories..."
-                value={search}
-                onChange={(e) => handleSearch(e.target.value)}
-                onFocus={() => setShowDropDown(true)}
-                onBlur={() =>
-                  setTimeout(() => setShowDropDown(false), 200)
-                }
-                className="
-        w-full
-        bg-transparent
-        px-4
-        py-4
-        text-[15px]
-        text-slate-700
-        placeholder:text-slate-400
-        outline-none
-      "
-              />
-
-              {search && (
-                <button
-                  onClick={() => {
-                    setSearch("");
-                    setResult([]);
-                    setShowDropDown(false);
-                  }}
+              <div className="hidden sm:block leading-none">
+                <h1
                   className="
-          px-5
-          text-slate-400
-          hover:text-red-500
-          text-xl
-          transition
-        "
+                    text-2xl
+                    font-black
+                    tracking-tight
+                    bg-gradient-to-r
+                    from-cyan-600
+                    to-indigo-600
+                    bg-clip-text
+                    text-transparent
+                  "
                 >
-                  ×
-                </button>
-              )}
-            </div>
+                  SHAAZ
+                </h1>
 
-            {/* SEARCH RESULTS */}
-            {showDropDown && results.length > 0 && (
-              <div
-                className="
-        absolute
-        mt-3
-        w-full
-        bg-white
-        rounded-3xl
-        border
-        border-slate-200
-        shadow-2xl
-        overflow-hidden
-        max-h-[450px]
-        overflow-y-auto
-        z-50
-      "
-              >
-                {results.map((item) => (
-                  <Link
-                    key={item._id}
-                    to={`/product/${item._id}`}
-                    className="
-            flex
-            items-center
-            gap-4
-            p-4
-            hover:bg-slate-50
-            transition-all
-            duration-200
-            border-b
-            last:border-b-0
-          "
-                  >
-                    <div
-                      className="
-              w-16
-              h-16
-              rounded-2xl
-              bg-slate-100
-              flex
-              items-center
-              justify-center
-              overflow-hidden
-            "
-                    >
-                      <img
-                        src={item.image}
-                        alt={item.item}
-                        className="w-12 h-12 object-contain"
-                      />
-                    </div>
-
-                    <div className="flex-1">
-                      <h4 className="font-semibold text-slate-800">
-                        {item.item}
-                      </h4>
-
-                      <p className="text-sm text-slate-500">
-                        Premium Quality Product
-                      </p>
-                    </div>
-
-                    <div className="text-right">
-                      <p className="font-bold text-cyan-600 text-lg">
-                        ₹{item.price}
-                      </p>
-
-                      <p className="text-xs text-green-500">
-                        In Stock
-                      </p>
-                    </div>
-                  </Link>
-                ))}
+                <p className="text-[10px] text-slate-400 font-semibold tracking-widest mt-1">
+                  SHOP SMART
+                </p>
               </div>
-            )}
-          </div>
-
-          {/* ================= RIGHT NAV ================= */}
-          <div className="hidden lg:flex items-center gap-5">
-
-            {/* LOGIN */}
-            <div
-              className="
-      flex
-      items-center
-      gap-3
-      px-5
-      py-2.5
-      rounded-full
-      bg-white
-      border
-      border-slate-200
-      shadow-md
-      hover:shadow-lg
-      transition-all
-      duration-300
-    "
-            >
-              <LoginDropdown />
-            </div>
-
-            {/* CART */}
-            <Link
-              to="/cart"
-              className="
-      relative
-      flex
-      items-center
-      gap-3
-      px-5
-      py-3
-      rounded-full
-      bg-gradient-to-r
-      from-cyan-500
-      to-blue-600
-      text-white
-      shadow-lg
-      hover:shadow-cyan-300
-      hover:scale-105
-      transition-all
-      duration-300
-    "
-            >
-              <ShoppingCart size={22} />
-
-              <span className="font-semibold">
-                Cart
-              </span>
-
-              {cartCount > 0 && (
-                <span
-                  className="
-          absolute
-          -top-2
-          -right-2
-          min-w-[24px]
-          h-6
-          px-1.5
-          rounded-full
-          bg-red-500
-          text-white
-          text-xs
-          font-bold
-          flex
-          items-center
-          justify-center
-          border-2
-          border-white
-          animate-pulse
-        "
-                >
-                  {cartCount}
-                </span>
-              )}
             </Link>
 
+            {/* SEARCH */}
+            <div className="relative flex-1 max-w-3xl">
+
+              <div
+                className="
+                  flex
+                  items-center
+                  bg-slate-100
+                  rounded-2xl
+                  border
+                  border-transparent
+                  focus-within:bg-white
+                  focus-within:border-cyan-400
+                  focus-within:ring-4
+                  focus-within:ring-cyan-100
+                  transition-all
+                  overflow-hidden
+                "
+              >
+                <div className="pl-4 text-slate-400">
+                  <Search size={21} />
+                </div>
+
+                <input
+                  type="text"
+                  value={search}
+                  onChange={(e) => handleSearch(e.target.value)}
+                  onFocus={() => {
+                    if (results.length > 0) {
+                      setShowDropDown(true);
+                    }
+                  }}
+                  onBlur={() =>
+                    setTimeout(() => setShowDropDown(false), 200)
+                  }
+                  placeholder="Search products, categories..."
+                  className="
+                    w-full
+                    bg-transparent
+                    px-4
+                    py-3.5
+                    outline-none
+                    text-sm
+                    text-slate-700
+                    placeholder:text-slate-400
+                  "
+                />
+
+                {search && (
+                  <button
+                    onClick={() => {
+                      setSearch("");
+                      setResult([]);
+                      setShowDropDown(false);
+                    }}
+                    className="
+                      px-4
+                      text-xl
+                      text-slate-400
+                      hover:text-red-500
+                    "
+                  >
+                    ×
+                  </button>
+                )}
+              </div>
+
+              {/* SEARCH DROPDOWN */}
+              {showDropDown && results.length > 0 && (
+                <div
+                  className="
+                    absolute
+                    top-full
+                    left-0
+                    right-0
+                    mt-2
+                    bg-white
+                    rounded-2xl
+                    border
+                    border-slate-200
+                    shadow-2xl
+                    overflow-hidden
+                    max-h-[420px]
+                    overflow-y-auto
+                    z-50
+                  "
+                >
+                  {results.map((item) => (
+                    <Link
+                      key={item._id}
+                      to={`/product/${item._id}`}
+                      className="
+                        flex
+                        items-center
+                        gap-4
+                        p-4
+                        border-b
+                        border-slate-100
+                        last:border-0
+                        hover:bg-slate-50
+                        transition
+                      "
+                    >
+                      <div
+                        className="
+                          w-14
+                          h-14
+                          rounded-xl
+                          bg-slate-100
+                          flex
+                          items-center
+                          justify-center
+                          overflow-hidden
+                          shrink-0
+                        "
+                      >
+                        <img
+                          src={
+                            item.image ||
+                            "https://via.placeholder.com/100"
+                          }
+                          alt={item.name || item.item}
+                          className="w-11 h-11 object-contain"
+                        />
+                      </div>
+
+                      <div className="flex-1 min-w-0">
+                        <h4 className="font-semibold text-slate-800 truncate">
+                          {item.name || item.item}
+                        </h4>
+
+                        <p className="text-xs text-slate-400 mt-1">
+                          View product details
+                        </p>
+                      </div>
+
+                      <div className="text-right">
+                        <p className="font-bold text-cyan-600">
+                          ₹{item.price}
+                        </p>
+
+                        <p className="text-xs text-green-500 mt-1">
+                          Available
+                        </p>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* DESKTOP ACTIONS */}
+            <div className="hidden md:flex items-center gap-3">
+
+              {/* LOGIN */}
+              <div
+                className="
+                  px-4
+                  py-2.5
+                  rounded-xl
+                  border
+                  border-slate-200
+                  bg-white
+                  hover:border-cyan-300
+                  hover:shadow-sm
+                  transition
+                "
+              >
+                <LoginDropdown />
+              </div>
+
+              {/* CART */}
+              <Link
+                to="/cart"
+                className="
+                  relative
+                  flex
+                  items-center
+                  gap-2
+                  px-5
+                  py-3
+                  rounded-xl
+                  bg-slate-900
+                  text-white
+                  hover:bg-cyan-600
+                  transition
+                "
+              >
+                <ShoppingCart size={20} />
+
+                <span className="font-semibold text-sm">
+                  Cart
+                </span>
+
+                {cartCount > 0 && (
+                  <span
+                    className="
+                      absolute
+                      -top-2
+                      -right-2
+                      min-w-[23px]
+                      h-[23px]
+                      px-1
+                      rounded-full
+                      bg-red-500
+                      border-2
+                      border-white
+                      text-white
+                      text-[11px]
+                      font-bold
+                      flex
+                      items-center
+                      justify-center
+                    "
+                  >
+                    {cartCount}
+                  </span>
+                )}
+              </Link>
+            </div>
           </div>
         </div>
       </header>
 
-      {/* ================= MODERN CATEGORY SECTION ================= */}
-      <div className="w-full bg-gradient-to-b from-slate-50 to-white py-8">
 
-        <div className="max-w-7xl mx-auto px-5 lg:px-10">
+      {/* =====================================================
+          CATEGORY NAVIGATION
+      ===================================================== */}
+      <section className="bg-white border-b border-slate-100">
 
-          {/* Section Heading */}
-          <div className="flex items-center justify-between mb-6">
+        <div className="max-w-[1500px] mx-auto px-4 sm:px-6 lg:px-10 py-5">
+
+          <div className="flex items-center justify-between mb-4">
 
             <div>
-              <h2 className="text-2xl font-bold text-slate-800">
-                Shop by Category
-              </h2>
+              <div className="flex items-center gap-2">
+                <Sparkles
+                  size={18}
+                  className="text-cyan-500"
+                />
 
-              <p className="text-slate-500 mt-1">
-                Explore your favourite categories
+                <h2 className="font-bold text-slate-900">
+                  Shop by Category
+                </h2>
+              </div>
+
+              <p className="text-xs text-slate-400 mt-1">
+                Find exactly what you're looking for
               </p>
             </div>
 
+            <span className="hidden sm:flex items-center gap-1 text-xs font-semibold text-cyan-600">
+              Explore all
+              <ChevronRight size={15} />
+            </span>
           </div>
 
-          {/* Categories */}
-          <div className="flex gap-5 overflow-x-auto scrollbar-hide pb-2">
-
+          <div
+            className="
+              flex
+              gap-4
+              overflow-x-auto
+              pb-2
+              scrollbar-hide
+            "
+          >
             {category.map((item) => (
               <Link
                 key={item._id}
                 to={`/category/${item._id}`}
                 className="
-            group
-            min-w-[150px]
-            bg-white
-            rounded-3xl
-            border
-            border-slate-200
-            shadow-md
-            hover:shadow-xl
-            hover:-translate-y-2
-            transition-all
-            duration-300
-            p-5
-            flex
-            flex-col
-            items-center
-          "
+                  group
+                  min-w-[125px]
+                  sm:min-w-[145px]
+                  rounded-2xl
+                  bg-slate-50
+                  border
+                  border-slate-100
+                  p-3
+                  hover:bg-white
+                  hover:border-cyan-200
+                  hover:shadow-lg
+                  transition-all
+                  duration-300
+                "
               >
-                {/* Category Image */}
                 <div
                   className="
-              w-20
-              h-20
-              rounded-2xl
-              bg-gradient-to-br
-              from-cyan-50
-              to-blue-100
-              flex
-              items-center
-              justify-center
-              overflow-hidden
-              group-hover:scale-110
-              transition-transform
-              duration-300
-            "
+                    w-full
+                    h-20
+                    rounded-xl
+                    bg-white
+                    flex
+                    items-center
+                    justify-center
+                    overflow-hidden
+                    group-hover:scale-[1.02]
+                    transition
+                  "
                 >
                   <img
-                    src={item.image}
+                    src={
+                      item.image ||
+                      "https://via.placeholder.com/100"
+                    }
                     alt={item.name}
                     className="w-14 h-14 object-contain"
                   />
                 </div>
 
-                {/* Category Name */}
                 <h3
                   className="
-              mt-4
-              text-base
-              font-semibold
-              text-slate-800
-              text-center
-              group-hover:text-cyan-600
-              transition
-            "
+                    text-sm
+                    font-semibold
+                    text-center
+                    mt-3
+                    text-slate-700
+                    group-hover:text-cyan-600
+                    truncate
+                  "
                 >
                   {item.name}
                 </h3>
 
-                {/* Shop Button */}
-                <span
-                  className="
-              mt-3
-              text-sm
-              font-medium
-              text-cyan-600
-              opacity-0
-              group-hover:opacity-100
-              transition
-            "
-                >
-                  Explore →
-                </span>
+                <div className="flex justify-center mt-1">
+                  <span className="text-[10px] text-slate-400 group-hover:text-cyan-500">
+                    Shop now →
+                  </span>
+                </div>
               </Link>
             ))}
+          </div>
+        </div>
+      </section>
+
+
+      {/* =====================================================
+          HERO
+      ===================================================== */}
+      <main>
+
+        <section className="max-w-[1500px] mx-auto px-4 sm:px-6 lg:px-10 pt-6">
+
+          <div
+            className="
+              overflow-hidden
+              rounded-3xl
+              bg-white
+              border
+              border-slate-200
+              shadow-sm
+            "
+          >
+            <CarouselPage />
+          </div>
+        </section>
+
+
+        {/* =====================================================
+            PROMO STRIP
+        ===================================================== */}
+        <section className="max-w-[1500px] mx-auto px-4 sm:px-6 lg:px-10 mt-6">
+
+          <div
+            className="
+              rounded-2xl
+              bg-gradient-to-r
+              from-slate-900
+              via-blue-900
+              to-cyan-700
+              px-6
+              py-5
+              text-white
+              flex
+              flex-col
+              md:flex-row
+              md:items-center
+              md:justify-between
+              gap-4
+            "
+          >
+            <div className="flex items-center gap-4">
+
+              <div className="hidden sm:flex w-11 h-11 rounded-xl bg-white/10 items-center justify-center">
+                <Sparkles size={21} />
+              </div>
+
+              <div>
+                <p className="text-sm font-bold">
+                  Special deals are waiting for you
+                </p>
+
+                <p className="text-xs text-white/70 mt-1">
+                  Discover new arrivals and exclusive offers.
+                </p>
+              </div>
+            </div>
+
+            <Link
+              to="/"
+              className="
+                self-start
+                md:self-auto
+                flex
+                items-center
+                gap-2
+                px-5
+                py-2.5
+                rounded-xl
+                bg-white
+                text-slate-900
+                text-sm
+                font-bold
+                hover:bg-cyan-50
+                transition
+              "
+            >
+              Shop Now
+              <ArrowRight size={17} />
+            </Link>
+          </div>
+        </section>
+
+
+        {/* =====================================================
+            FEATURED PRODUCTS
+        ===================================================== */}
+        <section className="max-w-[1500px] mx-auto px-4 sm:px-6 lg:px-10 mt-10">
+
+          <div
+            className="
+              bg-white
+              rounded-3xl
+              border
+              border-slate-200
+              shadow-sm
+              overflow-hidden
+            "
+          >
+
+            {/* SECTION HEADER */}
+            <div
+              className="
+                px-6
+                sm:px-8
+                py-7
+                border-b
+                border-slate-100
+                flex
+                flex-col
+                sm:flex-row
+                sm:items-end
+                sm:justify-between
+                gap-4
+              "
+            >
+              <div>
+
+                <div className="flex items-center gap-2">
+
+                  <span
+                    className="
+                      px-3
+                      py-1
+                      rounded-full
+                      bg-cyan-50
+                      text-cyan-600
+                      text-xs
+                      font-bold
+                    "
+                  >
+                    TRENDING NOW
+                  </span>
+
+                </div>
+
+                <h2
+                  className="
+                    mt-3
+                    text-2xl
+                    sm:text-3xl
+                    font-black
+                    text-slate-900
+                  "
+                >
+                  Best Picks For You
+                </h2>
+
+                <p className="mt-2 text-sm text-slate-400">
+                  Fresh products, great prices and everyday essentials.
+                </p>
+
+              </div>
+
+              <Link
+                to="/"
+                className="
+                  flex
+                  items-center
+                  gap-2
+                  text-sm
+                  font-bold
+                  text-cyan-600
+                  hover:text-blue-600
+                  transition
+                "
+              >
+                View all products
+                <ArrowRight size={17} />
+              </Link>
+
+            </div>
+
+            {/* PRODUCTS */}
+            <div className="p-4 sm:p-6 lg:p-8">
+              <Front_Product />
+            </div>
 
           </div>
-
-        </div>
-
-      </div>
-    
+        </section>
 
 
-    {/* ================= HERO BANNER ================= */ }
-    <div className="max-w-7xl mx-auto px-5 lg:px-10 mt-8">
+        {/* =====================================================
+            WHY SHOP WITH US
+        ===================================================== */}
+        <section className="max-w-[1500px] mx-auto px-4 sm:px-6 lg:px-10 mt-12 mb-16">
 
-      <div
-        className="
-      relative
-      overflow-hidden
-      rounded-[32px]
-      bg-white
-      shadow-2xl
-      border
-      border-slate-200
-    "
-      >
-        <CarouselPage />
-      </div>
-
-    </div>
-
-    {/* ================= FEATURED PRODUCTS ================= */ }
-    <div className="max-w-7xl mx-auto px-5 lg:px-10 mt-12 mb-12">
-
-      <div
-        className="
-      bg-white
-      rounded-[32px]
-      border
-      border-slate-200
-      shadow-xl
-      overflow-hidden
-    "
-      >
-
-        {/* Header */}
-        <div
-          className="
-        flex
-        flex-col
-        md:flex-row
-        md:items-center
-        md:justify-between
-        gap-4
-        px-8
-        py-7
-        border-b
-        border-slate-100
-      "
-        >
-
-          <div>
+          <div className="text-center mb-8">
 
             <span
               className="
-            inline-block
-            px-4
-            py-1
-            rounded-full
-            bg-cyan-100
-            text-cyan-700
-            text-sm
-            font-semibold
-          "
+                inline-flex
+                items-center
+                gap-2
+                px-4
+                py-2
+                rounded-full
+                bg-white
+                border
+                border-slate-200
+                text-xs
+                font-bold
+                text-slate-600
+              "
             >
-              Featured Collection
+              <ShieldCheck
+                size={15}
+                className="text-cyan-500"
+              />
+              SHOP WITH CONFIDENCE
             </span>
 
             <h2
               className="
-            mt-3
-            text-3xl
-            lg:text-4xl
-            font-extrabold
-            bg-gradient-to-r
-            from-slate-900
-            via-cyan-600
-            to-blue-600
-            bg-clip-text
-            text-transparent
-          "
+                mt-4
+                text-2xl
+                sm:text-3xl
+                font-black
+                text-slate-900
+              "
             >
-              Best Deals For You
+              Everything You Need,
+              <span className="text-cyan-600">
+                {" "}Made Simple
+              </span>
             </h2>
 
-            <p className="mt-2 text-slate-500">
-
-              Discover trending products with the best prices and exclusive offers.
-
+            <p className="mt-2 text-sm text-slate-400 max-w-xl mx-auto">
+              A smooth shopping experience from discovering products
+              to receiving your order.
             </p>
 
           </div>
 
-          <button
-            className="
-          px-7
-          py-3
-          rounded-full
-          bg-gradient-to-r
-          from-cyan-500
-          to-blue-600
-          text-white
-          font-semibold
-          shadow-lg
-          hover:shadow-cyan-300
-          hover:scale-105
-          transition-all
-          duration-300
-        "
-          >
-            View All →
-          </button>
 
-        </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
 
-        {/* Products */}
+            {/* DELIVERY */}
+            <div
+              className="
+                group
+                bg-white
+                rounded-2xl
+                border
+                border-slate-200
+                p-6
+                hover:border-cyan-200
+                hover:shadow-xl
+                transition-all
+                duration-300
+              "
+            >
+              <div
+                className="
+                  w-12
+                  h-12
+                  rounded-xl
+                  bg-cyan-50
+                  text-cyan-600
+                  flex
+                  items-center
+                  justify-center
+                  group-hover:scale-110
+                  transition
+                "
+              >
+                <Truck size={23} />
+              </div>
 
-        <div className="p-8">
+              <h3 className="mt-5 font-bold text-lg text-slate-900">
+                Fast Delivery
+              </h3>
 
-          <Front_Product />
+              <p className="mt-2 text-sm text-slate-400 leading-6">
+                Quick and reliable delivery directly to your doorstep.
+              </p>
+            </div>
 
-        </div>
 
-      </div>
+            {/* SECURITY */}
+            <div
+              className="
+                group
+                bg-white
+                rounded-2xl
+                border
+                border-slate-200
+                p-6
+                hover:border-green-200
+                hover:shadow-xl
+                transition-all
+                duration-300
+              "
+            >
+              <div
+                className="
+                  w-12
+                  h-12
+                  rounded-xl
+                  bg-green-50
+                  text-green-600
+                  flex
+                  items-center
+                  justify-center
+                  group-hover:scale-110
+                  transition
+                "
+              >
+                <ShieldCheck size={23} />
+              </div>
 
-    </div>
+              <h3 className="mt-5 font-bold text-lg text-slate-900">
+                Secure Payments
+              </h3>
 
-    {/* ================= WHY SHOP WITH US ================= */ }
-    <div className="max-w-7xl mx-auto px-5 lg:px-10 mb-16">
+              <p className="mt-2 text-sm text-slate-400 leading-6">
+                Safe and secure checkout for every purchase.
+              </p>
+            </div>
 
-      <div className="text-center mb-10">
 
-        <span className="px-5 py-2 rounded-full bg-cyan-100 text-cyan-700 font-semibold">
-          Why Choose Us
-        </span>
+            {/* SUPPORT */}
+            <div
+              className="
+                group
+                bg-white
+                rounded-2xl
+                border
+                border-slate-200
+                p-6
+                hover:border-purple-200
+                hover:shadow-xl
+                transition-all
+                duration-300
+              "
+            >
+              <div
+                className="
+                  w-12
+                  h-12
+                  rounded-xl
+                  bg-purple-50
+                  text-purple-600
+                  flex
+                  items-center
+                  justify-center
+                  group-hover:scale-110
+                  transition
+                "
+              >
+                <Headphones size={23} />
+              </div>
 
-        <h2 className="mt-4 text-4xl font-extrabold text-slate-900">
-          Shopping Made
-          <span className="text-cyan-600"> Simple & Secure</span>
-        </h2>
+              <h3 className="mt-5 font-bold text-lg text-slate-900">
+                Customer Support
+              </h3>
 
-        <p className="mt-3 text-slate-500 max-w-2xl mx-auto">
-          Enjoy fast delivery, secure payments and premium customer support with
-          every order.
-        </p>
+              <p className="mt-2 text-sm text-slate-400 leading-6">
+                We're here to help whenever you need us.
+              </p>
+            </div>
 
-      </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {/* RETURNS */}
+            <div
+              className="
+                group
+                bg-white
+                rounded-2xl
+                border
+                border-slate-200
+                p-6
+                hover:border-orange-200
+                hover:shadow-xl
+                transition-all
+                duration-300
+              "
+            >
+              <div
+                className="
+                  w-12
+                  h-12
+                  rounded-xl
+                  bg-orange-50
+                  text-orange-600
+                  flex
+                  items-center
+                  justify-center
+                  group-hover:scale-110
+                  transition
+                "
+              >
+                <RotateCcw size={23} />
+              </div>
 
-        {/* Card 1 */}
-        <div
-          className="
-        group
-        bg-white
-        rounded-3xl
-        p-8
-        border
-        border-slate-200
-        shadow-lg
-        hover:shadow-2xl
-        hover:-translate-y-2
-        transition-all
-        duration-300
-      "
-        >
-          <div className="w-16 h-16 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 flex items-center justify-center">
+              <h3 className="mt-5 font-bold text-lg text-slate-900">
+                Easy Returns
+              </h3>
 
-            <Truck className="text-white" size={30} />
+              <p className="mt-2 text-sm text-slate-400 leading-6">
+                Hassle-free returns for a worry-free shopping experience.
+              </p>
+            </div>
 
           </div>
+        </section>
 
-          <h3 className="mt-6 text-2xl font-bold text-slate-900">
-            Fast Delivery
-          </h3>
 
-          <p className="mt-3 text-slate-500 leading-7">
-            Lightning-fast shipping with real-time order tracking and reliable
-            doorstep delivery.
-          </p>
+        {/* =====================================================
+            FOOTER CTA
+        ===================================================== */}
+        <section className="bg-slate-900">
 
-          <button className="flex items-center gap-2 mt-6 text-cyan-600 font-semibold group-hover:gap-4 transition-all">
-            Learn More
-            <ArrowRight size={18} />
-          </button>
+          <div className="max-w-[1500px] mx-auto px-4 sm:px-6 lg:px-10 py-12">
 
-        </div>
+            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
 
-        {/* Card 2 */}
-        <div
-          className="
-        group
-        bg-white
-        rounded-3xl
-        p-8
-        border
-        border-slate-200
-        shadow-lg
-        hover:shadow-2xl
-        hover:-translate-y-2
-        transition-all
-        duration-300
-      "
-        >
-          <div className="w-16 h-16 rounded-2xl bg-gradient-to-r from-green-500 to-emerald-600 flex items-center justify-center">
+              <div>
+                <div className="flex items-center gap-2 text-cyan-400">
+                  <Sparkles size={18} />
+                  <span className="text-sm font-bold">
+                    SHAAZ
+                  </span>
+                </div>
 
-            <ShieldCheck className="text-white" size={30} />
+                <h2 className="mt-3 text-2xl sm:text-3xl font-black text-white">
+                  Your next favourite product is waiting.
+                </h2>
 
-          </div>
+                <p className="mt-2 text-sm text-slate-400">
+                  Explore our collection and find something you'll love.
+                </p>
+              </div>
 
-          <h3 className="mt-6 text-2xl font-bold text-slate-900">
-            Secure Payments
-          </h3>
+              <Link
+                to="/"
+                className="
+                  inline-flex
+                  items-center
+                  gap-2
+                  px-6
+                  py-3
+                  rounded-xl
+                  bg-cyan-500
+                  text-white
+                  font-bold
+                  hover:bg-cyan-400
+                  transition
+                "
+              >
+                Start Shopping
+                <ArrowRight size={18} />
+              </Link>
 
-          <p className="mt-3 text-slate-500 leading-7">
-            Shop with confidence using encrypted payment gateways and trusted
-            checkout methods.
-          </p>
-
-          <button className="flex items-center gap-2 mt-6 text-green-600 font-semibold group-hover:gap-4 transition-all">
-            Learn More
-            <ArrowRight size={18} />
-          </button>
-
-        </div>
-
-        {/* Card 3 */}
-        <div
-          className="
-        group
-        bg-white
-        rounded-3xl
-        p-8
-        border
-        border-slate-200
-        shadow-lg
-        hover:shadow-2xl
-        hover:-translate-y-2
-        transition-all
-        duration-300
-      "
-        >
-          <div className="w-16 h-16 rounded-2xl bg-gradient-to-r from-purple-500 to-pink-600 flex items-center justify-center">
-
-            <Headphones className="text-white" size={30} />
+            </div>
 
           </div>
+        </section>
 
-          <h3 className="mt-6 text-2xl font-bold text-slate-900">
-            24/7 Support
-          </h3>
+      </main>
 
-          <p className="mt-3 text-slate-500 leading-7">
-            Our customer support team is available around the clock to help with
-            your orders and questions.
-          </p>
-
-          <button className="flex items-center gap-2 mt-6 text-purple-600 font-semibold group-hover:gap-4 transition-all">
-            Learn More
-            <ArrowRight size={18} />
-          </button>
-
-        </div>
-
-      </div>
-
-    </div>
     </div>
   );
-  }
+}
 
-  export default Homepage;
+export default Homepage;
+

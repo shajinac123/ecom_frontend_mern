@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-
+import {BASE_URL} from "./api.js"
 function EditCategory() {
     const { id } = useParams();
     const navigate = useNavigate();
@@ -12,7 +12,7 @@ function EditCategory() {
 
     const fetchCategory = async () => {
         try {
-            let res = await fetch(`https://ecom-api.shajinac.online/api/categoryid/${id}`);
+            let res = await fetch(`${BASE_URL}/api/categoryid/${id}`);
             let data = await res.json();
 
             console.log("DATA:", data);
@@ -43,7 +43,7 @@ function EditCategory() {
     const handleUpdate = async (e) => {
         e.preventDefault();
 
-        let res = await fetch(`https://ecom-api.shajinac.online/api/category/${id}`, {
+        let res = await fetch(`${BASE_URL}/api/category/${id}`, {
             method: "PUT",
             headers: {
                 "Content-Type": "application/json",

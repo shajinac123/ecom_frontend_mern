@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import {BASE_URL} from "./api.js"
 
 function UserAccount() {
   const [user, setUser] = useState(null);
@@ -11,7 +12,7 @@ function UserAccount() {
       const id = localStorage.getItem("userId");
 
       const res = await fetch(
-        `https://ecom-api.shajinac.online/users/${id}`,
+        `${BASE_URL}/users/${id}`,
         {
           headers: {
             Authorization: `Bearer ${localStorage.getItem("login")}`,

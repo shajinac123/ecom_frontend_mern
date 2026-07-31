@@ -1,4 +1,5 @@
 import { useState } from "react"
+import {BASE_URL} from "./api.js"
 
 
 function RegisterNew() {
@@ -10,7 +11,7 @@ function RegisterNew() {
   const registerUser = async () => {
 
 
-    await fetch(`https://ecom-api.shajinac.online/register`, {
+    await fetch(`${BASE_URL}/register`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json"

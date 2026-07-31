@@ -1,5 +1,6 @@
 import { Navigate, Link } from "react-router-dom";
 import { useEffect, useState } from "react";
+import {BASE_URL} from "./api.js"
 
 function CartPageNew() {
   const token = localStorage.getItem("login");
@@ -9,7 +10,7 @@ function CartPageNew() {
   useEffect(() => {
     const fetchCart = async () => {
       try {
-        const res = await fetch("https://ecom-api.shajinac.online/api/cart", {
+        const res = await fetch(`${BASE_URL}/api/cart`, {
           headers: {
             Authorization: `Bearer ${token}`,
           },
@@ -54,7 +55,7 @@ if (token) fetchCart();
   const remove = async (productId) => {
     try {
       const res = await fetch(
-        `https://ecom-api.shajinac.online/api/cart/${productId}`,
+        `${BASE_URL}/api/cart/${productId}`,
         {
           method: "DELETE",
           headers: {

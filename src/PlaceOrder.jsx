@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 // import { Cashfree } from "cashfree-dropjs";
+import {BASE_URL} from "./api.js"
 
 import { load } from "@cashfreepayments/cashfree-js";
 
@@ -29,7 +30,7 @@ function PlaceOrder() {
   const fetchCartProducts = async () => {
     try {
       const res = await fetch(
-        "https://ecom-api.shajinac.online/api/cart",
+        `${BASE_URL}/api/cart`,
         {
           headers: {
             Authorization: `Bearer ${localStorage.getItem("login")}`,
@@ -111,7 +112,7 @@ function PlaceOrder() {
 
       // CREATE ORDER API
       const res = await fetch(
-        "https://ecom-api.shajinac.online/api/order",
+       `${BASE_URL}/api/order`,
         {
           method: "POST",
           headers: {
